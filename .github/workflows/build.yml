@@ -1,0 +1,835 @@
+name: Lucky Party APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android tools
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Create Lucky Party
+        run: |
+          mkdir -p assets src/com/lucky/party classes dex
+
+          cat > AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+              package="com.lucky.party"
+              android:versionCode="1"
+              android:versionName="1.0">
+            <uses-sdk android:minSdkVersion="24"
+              android:targetSdkVersion="35"/>
+            <application
+              android:label="Lucky Party"
+              android:allowBackup="false"
+              android:theme="@android:style/Theme.Material.NoActionBar">
+              <activity
+                android:name=".MainActivity"
+                android:screenOrientation="portrait"
+                android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+
+          cat > src/com/lucky/party/MainActivity.java <<'EOF'
+          package com.lucky.party;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import android.webkit.WebSettings;
+          import android.webkit.WebChromeClient;
+
+          public class MainActivity extends Activity {
+            @Override
+            public void onCreate(Bundle state) {
+              super.onCreate(state);
+
+              WebView web = new WebView(this);
+              WebSettings s = web.getSettings();
+
+              s.setJavaScriptEnabled(true);
+              s.setDomStorageEnabled(true);
+              s.setAllowContentAccess(false);
+              s.setAllowFileAccess(false);
+
+              web.setWebChromeClient(new WebChromeClient());
+              web.setFitsSystemWindows(true);
+
+              setContentView(web);
+              web.loadUrl("file:///android_asset/index.html");
+            }
+          }
+          EOF
+
+          cat > assets/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="uk">
+          <head>
+          <meta charset="UTF-8">
+          <meta name="viewport"
+          content="width=device-width,initial-scale=1">
+
+          <style>
+          *{
+            box-sizing:border-box;
+            -webkit-tap-highlight-color:transparent;
+          }
+
+          body{
+            margin:0;
+            min-height:100vh;
+            color:white;
+            text-align:center;
+            font-family:Arial,sans-serif;
+            background:
+              radial-gradient(circle at top,#aa45ff,transparent 60%),
+              linear-gradient(155deg,#241065,#7215a8,#ff438c);
+            padding:40px 14px 65px;
+          }
+
+          h1{
+            font-size:34px;
+            color:#ffed58;
+            text-shadow:0 4px #e65e00,0 7px #711263;
+            margin:10px 0 24px;
+          }
+
+          h2{
+            margin:10px;
+            font-size:25px;
+          }
+
+          .money{
+            background:linear-gradient(#55229b,#2c105c);
+            border:3px solid gold;
+            border-radius:25px;
+            padding:15px;
+            font-size:26px;
+            font-weight:bold;
+            color:#ffea66;
+            box-shadow:0 0 18px #ffdf3355;
+          }
+
+          .grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:15px;
+            margin:20px 0;
+          }
+
+          button{
+            border:0;
+            border-radius:18px;
+            padding:15px;
+            color:white;
+            font-weight:bold;
+            font-size:17px;
+            background:linear-gradient(#ff6398,#e61962);
+            box-shadow:0 5px #8e164e;
+            margin:5px;
+            cursor:pointer;
+            transition:transform .1s;
+          }
+
+          button:active{
+            transform:translateY(4px);
+            box-shadow:none;
+          }
+
+          button:disabled{
+            opacity:.5;
+          }
+
+          .card{
+            padding:23px 4px;
+            margin:0;
+            border:3px solid #ffffff65;
+            min-height:145px;
+          }
+
+          .card span{
+            display:block;
+            font-size:58px;
+            margin-bottom:10px;
+          }
+
+          .blue{
+            background:linear-gradient(#42dcff,#1764e9);
+            box-shadow:0 5px #183398;
+          }
+
+          .green{
+            background:linear-gradient(#57e887,#06a760);
+            box-shadow:0 5px #087343;
+          }
+
+          .gold{
+            background:linear-gradient(#ffea54,#ff9016);
+            box-shadow:0 5px #b94d00;
+            color:#602400;
+          }
+
+          .purple{
+            background:linear-gradient(#c267ff,#7731ce);
+            box-shadow:0 5px #431687;
+          }
+
+          .panel{
+            background:#27104fcc;
+            border:2px solid #ffffff35;
+            border-radius:24px;
+            padding:18px 10px;
+            margin-top:18px;
+          }
+
+          .reels{
+            font-size:clamp(35px,12vw,58px);
+            background:white;
+            border:5px solid gold;
+            border-radius:20px;
+            padding:22px 0;
+            margin:20px 0;
+            box-shadow:0 0 15px #ffca43;
+          }
+
+          .big{
+            font-size:65px;
+            margin:22px 0;
+          }
+
+          select{
+            font-size:18px;
+            padding:10px;
+            border-radius:14px;
+            background:#fff1a0;
+            color:#421965;
+            font-weight:bold;
+          }
+
+          #msg{
+            font-size:19px;
+            color:#fff591;
+            font-weight:bold;
+            min-height:26px;
+          }
+
+          .mines{
+            display:grid;
+            grid-template-columns:repeat(4,1fr);
+            gap:8px;
+            margin:18px 0;
+          }
+
+          .mines button{
+            margin:0;
+            padding:13px 2px;
+            font-size:25px;
+          }
+
+          small{
+            display:block;
+            opacity:.8;
+            margin-top:22px;
+          }
+
+          .win{
+            animation:pop .4s ease;
+          }
+
+          @keyframes pop{
+            0%{transform:scale(.75)}
+            60%{transform:scale(1.12)}
+            100%{transform:scale(1)}
+          }
+
+          .confetti{
+            position:fixed;
+            top:-40px;
+            font-size:25px;
+            pointer-events:none;
+            z-index:10;
+            animation:fall 1.8s linear forwards;
+          }
+
+          @keyframes fall{
+            from{transform:translateY(0) rotate(0deg)}
+            to{transform:translateY(115vh) rotate(540deg)}
+          }
+          </style>
+          </head>
+
+          <body>
+
+          <h1>🌈 LUCKY PARTY</h1>
+
+          <div class="money">
+            🪙 <span id="balance"></span>
+          </div>
+
+          <div id="app"></div>
+
+          <p id="msg"></p>
+
+          <small>
+            Віртуальні монети • Без реальних грошей
+          </small>
+
+          <script>
+          const el=id=>document.getElementById(id);
+
+          let stored=localStorage.getItem("money");
+          let money=stored===null?100000:Number(stored);
+
+          if(!Number.isFinite(money)||money<0){
+            money=100000;
+          }
+
+          let busy=false;
+          let mining=false;
+          let mineBet=0;
+          let bombs=[];
+          let opened=0;
+          let taken=new Set();
+
+          function save(){
+            localStorage.setItem("money",String(money));
+            el("balance").textContent=
+              money.toLocaleString("uk-UA");
+          }
+
+          function msg(t){
+            el("msg").textContent=t;
+          }
+
+          function rnd(n){
+            return Math.floor(Math.random()*n);
+          }
+
+          function celebrate(){
+            const icons=["🎉","⭐","🪙","✨","🎊"];
+
+            for(let i=0;i<18;i++){
+              let s=document.createElement("span");
+              s.className="confetti";
+              s.textContent=icons[rnd(icons.length)];
+              s.style.left=rnd(95)+"vw";
+              s.style.animationDelay=(Math.random()*.6)+"s";
+              document.body.appendChild(s);
+              setTimeout(()=>s.remove(),2600);
+            }
+          }
+
+          function menu(){
+            if(busy)return;
+
+            if(mining){
+              if(!confirm("Завершити раунд і втратити ставку?")){
+                return;
+              }
+              mining=false;
+            }
+
+            msg("");
+
+            el("app").innerHTML=`
+              <div class="grid">
+
+                <button class="card gold" onclick="slots()">
+                  <span>🎰</span>
+                  СЛОТИ
+                </button>
+
+                <button class="card blue" onclick="mines()">
+                  <span>💣</span>
+                  МІНИ
+                </button>
+
+                <button class="card" onclick="roulette()">
+                  <span>🎡</span>
+                  РУЛЕТКА
+                </button>
+
+                <button class="card green" onclick="dice()">
+                  <span>🎲</span>
+                  КУБИКИ
+                </button>
+
+              </div>
+
+              <button class="gold" onclick="bonus()">
+                🎁 Щоденний бонус
+              </button>
+
+              ${money<100?
+                '<button class="green" onclick="refill()">🪙 Отримати монети</button>'
+                :""}
+
+              <p>✨ Обирай гру!</p>
+            `;
+          }
+
+          function bonus(){
+            let day=new Date().toDateString();
+
+            if(localStorage.getItem("bonus")===day){
+              msg("Бонус сьогодні вже отримано");
+              return;
+            }
+
+            localStorage.setItem("bonus",day);
+
+            money+=10000;
+            save();
+            celebrate();
+
+            msg("🎁 +10 000 монет!");
+          }
+
+          function refill(){
+            if(money<100){
+              money+=10000;
+              save();
+              menu();
+              msg("🪙 Додано 10 000 монет");
+            }
+          }
+
+          function screen(title,content){
+            msg("");
+
+            el("app").innerHTML=`
+              <div class="panel">
+
+                <h2>${title}</h2>
+
+                <label>Ставка:
+
+                  <select id="bet">
+                    <option>100</option>
+                    <option>500</option>
+                    <option selected>1000</option>
+                    <option>5000</option>
+                    <option>10000</option>
+                  </select>
+
+                </label>
+
+                ${content}
+
+              </div>
+
+              <br>
+
+              <button class="purple" onclick="menu()">
+                🏠 Головне меню
+              </button>
+            `;
+          }
+
+          function pay(){
+            if(busy||mining)return 0;
+
+            let b=Number(el("bet").value);
+
+            if(b>money){
+              msg("Недостатньо монет");
+              return 0;
+            }
+
+            money-=b;
+            save();
+            msg("");
+
+            return b;
+          }
+
+          function result(win){
+            money+=win;
+            save();
+
+            if(win>0){
+              msg("🎉 Виплата: "+win.toLocaleString("uk-UA")+" 🪙");
+
+              el("msg").classList.remove("win");
+              void el("msg").offsetWidth;
+              el("msg").classList.add("win");
+
+              celebrate();
+            }else{
+              msg("Ставку втрачено");
+            }
+          }
+
+          function slots(){
+            screen("🎰 Фруктовий бум",`
+
+              <div class="reels" id="reels">
+                🍒 🍋 💎
+              </div>
+
+              <button class="gold" onclick="spin()">
+                🎰 КРУТИТИ
+              </button>
+
+              <p>
+                3 однакових — ×8
+                <br>
+                2 однакових — ×1.5
+              </p>
+            `);
+          }
+
+          function spin(){
+            let b=pay();
+
+            if(!b)return;
+
+            busy=true;
+
+            const fruit=[
+              "🍒","🍋","🍉","🍇","⭐","💎"
+            ];
+
+            let count=0;
+
+            let timer=setInterval(()=>{
+
+              let a=[
+                fruit[rnd(6)],
+                fruit[rnd(6)],
+                fruit[rnd(6)]
+              ];
+
+              el("reels").textContent=a.join(" ");
+
+              count++;
+
+              if(count>=16){
+                clearInterval(timer);
+
+                let n=new Set(a).size;
+
+                result(
+                  n===1?b*8:
+                  n===2?b*1.5:0
+                );
+
+                busy=false;
+              }
+
+            },90);
+          }
+
+          function dice(){
+            screen("🎲 Кубики",`
+
+              <div class="big" id="roll">🎲</div>
+
+              <p>Вгадай діапазон числа</p>
+
+              <button class="blue" onclick="rollDice(0)">
+                1–3
+              </button>
+
+              <button class="green" onclick="rollDice(1)">
+                4–6
+              </button>
+
+              <p>Виплата ×2</p>
+
+            `);
+          }
+
+          function rollDice(choice){
+            let b=pay();
+            if(!b)return;
+
+            busy=true;
+
+            let faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
+            let count=0;
+
+            let timer=setInterval(()=>{
+
+              let n=rnd(6)+1;
+              el("roll").textContent=faces[n-1];
+
+              if(++count>=12){
+                clearInterval(timer);
+
+                result(
+                  (n>3?1:0)===choice?b*2:0
+                );
+
+                busy=false;
+              }
+
+            },85);
+          }
+
+          function roulette(){
+            screen("🎡 Рулетка",`
+
+              <div class="big" id="wheel">🎡</div>
+
+              <button onclick="wheel(1)">
+                🔴 ×2
+              </button>
+
+              <button style="background:#252038"
+                onclick="wheel(2)">
+                ⚫ ×2
+              </button>
+
+              <button class="green" onclick="wheel(0)">
+                🟢 ×36
+              </button>
+
+              <p>
+                18 червоних • 18 чорних
+                <br>
+                1 зелене
+              </p>
+
+            `);
+          }
+
+          function wheel(c){
+            let b=pay();
+            if(!b)return;
+
+            busy=true;
+
+            let i=0;
+
+            let red=[
+              1,3,5,7,9,12,14,16,18,
+              19,21,23,25,27,30,32,34,36
+            ];
+
+            let timer=setInterval(()=>{
+
+              let n=rnd(37);
+
+              let color=
+                n===0?0:
+                red.includes(n)?1:2;
+
+              el("wheel").textContent=
+                ["🟢","🔴","⚫"][color]+n;
+
+              if(++i===22){
+                clearInterval(timer);
+
+                result(
+                  c===color?
+                  b*(c===0?36:2):0
+                );
+
+                busy=false;
+              }
+
+            },85);
+          }
+
+          function mines(){
+            screen("💣 Міни",`
+
+              <p>16 клітинок • 3 міни</p>
+
+              <div class="mines" id="field"></div>
+
+              <button class="blue" id="start"
+                onclick="startMines()">
+                Почати
+              </button>
+
+              <button class="green" id="cash"
+                onclick="cashout()">
+                Забрати
+              </button>
+
+              <p>Знаходь діаманти та уникай мін!</p>
+
+            `);
+
+            drawField();
+          }
+
+          function drawField(){
+            el("field").innerHTML="";
+
+            for(let i=0;i<16;i++){
+
+              el("field").innerHTML+=
+                '<button class="blue" id="cell'+i+
+                '" onclick="pick('+i+')">❔</button>';
+
+            }
+          }
+
+          function startMines(){
+            let b=pay();
+            if(!b)return;
+
+            mineBet=b;
+            mining=true;
+            opened=0;
+            bombs=[];
+            taken.clear();
+
+            while(bombs.length<3){
+              let x=rnd(16);
+
+              if(!bombs.includes(x)){
+                bombs.push(x);
+              }
+            }
+
+            drawField();
+
+            el("start").disabled=true;
+            el("bet").disabled=true;
+
+            msg("Обери клітинку 💎");
+          }
+
+          function minePrize(){
+            let mult=1;
+
+            for(let i=0;i<opened;i++){
+              mult*=(16-i)/(13-i);
+            }
+
+            return Math.floor(mineBet*mult*0.96);
+          }
+
+          function finishMines(){
+            mining=false;
+
+            el("start").disabled=false;
+            el("bet").disabled=false;
+
+            for(let i of bombs){
+              el("cell"+i).textContent="💣";
+              el("cell"+i).className="";
+            }
+          }
+
+          function pick(i){
+            if(!mining||taken.has(i))return;
+
+            taken.add(i);
+
+            if(bombs.includes(i)){
+              finishMines();
+              result(0);
+              return;
+            }
+
+            el("cell"+i).textContent="💎";
+            el("cell"+i).className="green";
+
+            opened++;
+
+            msg(
+              "Можна забрати: "+
+              minePrize().toLocaleString("uk-UA")+
+              " 🪙"
+            );
+
+            if(opened===13){
+              cashout();
+            }
+          }
+
+          function cashout(){
+            if(!mining||opened===0)return;
+
+            let prize=minePrize();
+
+            finishMines();
+            result(prize);
+          }
+
+          save();
+          menu();
+          </script>
+
+          </body>
+          </html>
+          EOF
+
+      - name: Build Android APK
+        run: |
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+
+          javac -encoding UTF-8 -source 8 -target 8 \
+            -classpath "$JAR" \
+            -d classes src/com/lucky/party/MainActivity.java
+
+          "$BT/d8" \
+            --min-api 24 \
+            --lib "$JAR" \
+            --output dex classes/com/lucky/party/*.class
+
+          "$BT/aapt" package -f \
+            -M AndroidManifest.xml \
+            -A assets \
+            -I "$JAR" \
+            -F unsigned.apk
+
+          cp dex/classes.dex .
+
+          zip -q unsigned.apk classes.dex
+
+          "$BT/zipalign" -f 4 unsigned.apk aligned.apk
+
+          keytool -genkeypair \
+            -keystore game.jks \
+            -storepass android \
+            -keypass android \
+            -alias lucky \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Lucky Party"
+
+          "$BT/apksigner" sign \
+            --ks game.jks \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --out LuckyParty.apk aligned.apk
+
+          "$BT/apksigner" verify LuckyParty.apk
+
+      - name: Save Lucky Party APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LuckyParty-APK
+          path: LuckyParty.apk
+          if-no-files-found: error
