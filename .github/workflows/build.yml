@@ -23,7 +23,7 @@ jobs:
 
       - name: Install Android tools
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+                    "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Create Lucky Party
         run: |
